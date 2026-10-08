@@ -33,7 +33,7 @@
 
             <div>
                 <h3>Total Waste Detected</h3>
-                <p>5</p>
+                <p>{{total_waste}}</p>
             </div>
 
         </div>
@@ -47,7 +47,7 @@
 
             <div>
                 <h3>Biodegradable Waste</h3>
-                <p>2</p>
+                <p>{{biodegradable_waste}}</p>
             </div>
 
         </div>
@@ -61,7 +61,7 @@
 
             <div>
                 <h3>Harmful Waste</h3>
-                <p>3</p>
+                <p>{{harmful_waste}}</p>
             </div>
 
         </div>
@@ -129,7 +129,7 @@
             >
 
                 <img
-                    src="http://192.168.29.43:81/stream"
+                    src="http://10.129.29.72:81/stream"
                     alt="ESP32-CAM Live Stream"
                     style="
                         width: 100%;
@@ -338,6 +338,7 @@
 
 
         <!-- DETECTED WASTE -->
+
         <div class="detection-card">
 
             <div class="card-header">
@@ -357,100 +358,65 @@
 
             <div class="detection-list">
 
-
-                <!-- PLASTIC BOTTLE -->
-
-                <div class="detection-item">
-
-                    <div>
-
-                        <strong>
-                            🧴 Plastic Bottle
-                        </strong>
-
-                        <span>
-                            Plastic
-                        </span>
-
-                    </div>
-
-                    <div>
-
-                        <strong class="harmful-text">
-                            Harmful
-                        </strong>
-
-                        <span>
-                            94%
-                        </span>
-
-                    </div>
-
-                </div>
-
-
-
-                <!-- PAPER -->
+                {% if latest_detection %}
 
                 <div class="detection-item">
 
                     <div>
 
                         <strong>
-                            📄 Paper
+                            ♻️ {{ latest_detection.waste_name }}
                         </strong>
 
                         <span>
-                            Paper
+                            {{ latest_detection.waste_type }}
                         </span>
 
                     </div>
 
                     <div>
 
-                        <strong class="detected-text">
-                            Biodegradable
-                        </strong>
+                        {% if latest_detection.classification == "Harmful" %}
+
+                            <strong class="harmful-text">
+                                Harmful
+                            </strong>
+
+                        {% else %}
+
+                            <strong class="detected-text">
+                                Biodegradable
+                            </strong>
+
+                        {% endif %}
 
                         <span>
-                            91%
+                            {{ latest_detection.confidence|floatformat:1 }}%
                         </span>
 
                     </div>
 
                 </div>
 
-
-
-                <!-- METAL -->
+                {% else %}
 
                 <div class="detection-item">
 
                     <div>
 
                         <strong>
-                            🥫 Metal Can
+                            No waste detected
                         </strong>
 
                         <span>
-                            Metal
-                        </span>
-
-                    </div>
-
-                    <div>
-
-                        <strong class="harmful-text">
-                            Harmful
-                        </strong>
-
-                        <span>
-                            88%
+                            Waiting for YOLO detection...
                         </span>
 
                     </div>
 
                 </div>
+
+                {% endif %}
 
             </div>
 
@@ -489,7 +455,7 @@
                         <div class="donut-center">
 
                             <strong>
-                                5
+                                {{total_waste}}
                             </strong>
 
                             <span>
@@ -516,7 +482,7 @@
                         </span>
 
                         <strong>
-                            40%
+                            {{plastic_percentage}}%
                         </strong>
 
                     </div>
@@ -531,7 +497,7 @@
                         </span>
 
                         <strong>
-                            20%
+                            {{metal_percentage}}%
                         </strong>
 
                     </div>
@@ -546,7 +512,7 @@
                         </span>
 
                         <strong>
-                            20%
+                            {{organic_percentage}}%
                         </strong>
 
                     </div>
@@ -575,5 +541,24 @@
     </div>
 
 </div>
+
+
+
+<script>
+    setInterval(function () {
+
+        fetch("{% url 'dashboard_data' %}")
+            .then(response => response.json())
+            .then(data => {
+
+                console.log("Dashboard data updated:", data);
+
+            })
+            .catch(error => {
+                console.log("Dashboard update error:", error);
+            });
+
+    }, 5000);
+</script>
 
 {% endblock %}

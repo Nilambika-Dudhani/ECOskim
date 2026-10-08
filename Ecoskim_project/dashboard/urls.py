@@ -7,5 +7,8 @@ urlpatterns = [
     path('live_monitoring',live_monitoring,name="live_monitoring"),
     path('detection_history/',detection_history,name="detection_history"),
     path('analytics/',analytics,name="analytics"),
-    path('add_demo_data/',add_demo_data,name="add_demo_data")
+    path('add_demo_data/',add_demo_data,name="add_demo_data"),
+    path('dashboard-data/', dashboard_data, name='dashboard_data'),
+    path('detection_history_data/',detection_history_data,name='detection_history_data')
+
 ]

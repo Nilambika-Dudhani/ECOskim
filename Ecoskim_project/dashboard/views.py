@@ -3,6 +3,7 @@ from django.db.models import Avg
 
 from urllib.request import urlopen
 from urllib.error import URLError
+from django.http import JsonResponse
 
 import json
 
@@ -22,6 +23,96 @@ ESP32_IP = "192.168.29.65"
 
 def dashboard(request):
 
+    # --------------------------------
+    # Latest YOLO detection
+    # --------------------------------
+
+    latest_detection = WasteDetection.objects.order_by(
+        '-detected_at'
+    ).first()
+
+
+    # --------------------------------
+    # Dashboard statistics
+    # --------------------------------
+
+    total_waste = WasteDetection.objects.count()
+
+    biodegradable_waste = WasteDetection.objects.filter(
+        classification="Biodegradable"
+    ).count()
+
+    harmful_waste = WasteDetection.objects.filter(
+        classification="Harmful"
+    ).count()
+
+
+    # --------------------------------
+    # Waste type counts
+    # --------------------------------
+
+    plastic_waste = WasteDetection.objects.filter(
+        waste_type="Plastic"
+    ).count()
+
+    paper_waste = WasteDetection.objects.filter(
+        waste_type="Paper"
+    ).count()
+
+    metal_waste = WasteDetection.objects.filter(
+        waste_type="Metal"
+    ).count()
+
+    organic_waste = WasteDetection.objects.filter(
+        waste_type="Organic"
+    ).count()
+
+
+    # --------------------------------
+    # Waste composition percentages
+    # --------------------------------
+
+    plastic_percentage = (
+        plastic_waste / total_waste * 100
+    ) if total_waste else 0
+
+    paper_percentage = (
+        paper_waste / total_waste * 100
+    ) if total_waste else 0
+
+    metal_percentage = (
+        metal_waste / total_waste * 100
+    ) if total_waste else 0
+
+    organic_percentage = (
+        organic_waste / total_waste * 100
+    ) if total_waste else 0
+
+
+    # --------------------------------
+    # Donut chart cumulative values
+    # --------------------------------
+
+    plastic_end = plastic_percentage
+
+    paper_end = (
+        plastic_percentage
+        + paper_percentage
+    )
+
+    metal_end = (
+        plastic_percentage
+        + paper_percentage
+        + metal_percentage
+    )
+
+    organic_end = 100
+
+
+    # --------------------------------
+    # ESP32 controller status
+    # --------------------------------
+
     try:
 
         response = urlopen(
@@ -38,23 +129,202 @@ def dashboard(request):
             "offline"
         )
 
-    except (
-        URLError,
-        json.JSONDecodeError
-    ):
+    except (URLError, json.JSONDecodeError):
 
         esp32_status = "offline"
 
 
+    # --------------------------------
+    # Send data to dashboard
+    # --------------------------------
+
     return render(
         request,
-        "dashboard.html",
+        'dashboard.html',
         {
-            "esp32_status": esp32_status
+            # ESP32
+            'esp32_status': esp32_status,
+
+            # Latest detection
+            'latest_detection': latest_detection,
+
+            # Dashboard statistics
+            'total_waste': total_waste,
+            'biodegradable_waste': biodegradable_waste,
+            'harmful_waste': harmful_waste,
+
+            # Waste counts
+            'plastic_waste': plastic_waste,
+            'paper_waste': paper_waste,
+            'metal_waste': metal_waste,
+            'organic_waste': organic_waste,
+
+            # Waste percentages
+            'plastic_percentage': round(
+                plastic_percentage, 1
+            ),
+
+            'paper_percentage': round(
+                paper_percentage, 1
+            ),
+
+            'metal_percentage': round(
+                metal_percentage, 1
+            ),
+
+            'organic_percentage': round(
+                organic_percentage, 1
+            ),
+
+            # Donut chart values
+            'plastic_end': round(
+                plastic_end, 1
+            ),
+
+            'paper_end': round(
+                paper_end, 1
+            ),
+
+            'metal_end': round(
+                metal_end, 1
+            ),
+
+            'organic_end': organic_end,
+        }
+    )
+    # --------------------------------
+    # Waste composition percentages
+    # --------------------------------
+
+    plastic_percentage = (
+        plastic_waste / total_waste * 100
+    ) if total_waste else 0
+
+    paper_percentage = (
+        paper_waste / total_waste * 100
+    ) if total_waste else 0
+
+    metal_percentage = (
+        metal_waste / total_waste * 100
+    ) if total_waste else 0
+
+    organic_percentage = (
+        organic_waste / total_waste * 100
+    ) if total_waste else 0
+
+
+    # --------------------------------
+    # ESP32 controller status
+    # --------------------------------
+
+    try:
+
+        response = urlopen(
+            f"http://{ESP32_IP}/status",
+            timeout=2
+        )
+
+        data = json.loads(
+            response.read().decode()
+        )
+
+        esp32_status = data.get(
+            "status",
+            "offline"
+        )
+
+    except (URLError, json.JSONDecodeError):
+
+        esp32_status = "offline"
+
+
+    # --------------------------------
+    # Send data to dashboard
+    # --------------------------------
+
+    return render(
+        request,
+        'dashboard.html',
+        {
+            'esp32_status': esp32_status,
+
+            'latest_detection': latest_detection,
+
+            'total_waste': total_waste,
+            'biodegradable_waste': biodegradable_waste,
+            'harmful_waste': harmful_waste,
+
+            'plastic_waste': plastic_waste,
+            'paper_waste': paper_waste,
+            'metal_waste': metal_waste,
+            'organic_waste': organic_waste,
+
+            'plastic_percentage': round(
+                plastic_percentage, 1
+            ),
+
+            'paper_percentage': round(
+                paper_percentage, 1
+            ),
+
+            'metal_percentage': round(
+                metal_percentage, 1
+            ),
+
+            'organic_percentage': round(
+                organic_percentage, 1
+            ),
         }
     )
 
+def dashboard_data(request):
 
+    latest_detection = WasteDetection.objects.order_by(
+        '-detected_at'
+    ).first()
+
+    total_waste = WasteDetection.objects.count()
+
+    biodegradable_waste = WasteDetection.objects.filter(
+        classification="Biodegradable"
+    ).count()
+
+    harmful_waste = WasteDetection.objects.filter(
+        classification="Harmful"
+    ).count()
+
+    plastic_waste = WasteDetection.objects.filter(
+        waste_type="Plastic"
+    ).count()
+
+    paper_waste = WasteDetection.objects.filter(
+        waste_type="Paper"
+    ).count()
+
+    metal_waste = WasteDetection.objects.filter(
+        waste_type="Metal"
+    ).count()
+
+    organic_waste = WasteDetection.objects.filter(
+        waste_type="Organic"
+    ).count()
+
+    return JsonResponse({
+        "total_waste": total_waste,
+        "biodegradable_waste": biodegradable_waste,
+        "harmful_waste": harmful_waste,
+
+        "plastic_waste": plastic_waste,
+        "paper_waste": paper_waste,
+        "metal_waste": metal_waste,
+        "organic_waste": organic_waste,
+
+        "latest_detection": (
+            latest_detection.waste_name
+            if latest_detection
+            else None
+        ),
+    })
 # =========================================================
 # SEND ESP32 MOVEMENT COMMAND
 # =========================================================
@@ -124,6 +394,28 @@ def detection_history(request):
         }
     )
 
+def detection_history_data(request):
+
+    detections = WasteDetection.objects.all().order_by(
+        '-detected_at'
+    )
+
+    data = []
+
+    for detection in detections:
+
+        data.append({
+            'date': detection.detected_at.strftime('%d %b %Y'),
+            'time': detection.detected_at.strftime('%H:%M:%S'),
+            'waste_name': detection.waste_name,
+            'waste_type': detection.waste_type,
+            'confidence': round(detection.confidence, 1),
+            'classification': detection.classification,
+        })
+
+    return JsonResponse({
+        'detections': data
+    })
 
 # =========================================================
 # ADD DEMO DATA
