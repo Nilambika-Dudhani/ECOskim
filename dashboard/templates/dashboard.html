@@ -1,0 +1,589 @@
+{% extends 'main.html' %}
+
+{% block content %}
+
+<div class="dashboard-container">
+
+    <!-- =========================================
+         DASHBOARD HEADER
+         ========================================= -->
+
+    <div class="dashboard-header">
+
+        <h1>Welcome</h1>
+
+        <p>
+            Autonomous marine waste monitoring and management system.
+        </p>
+
+    </div>
+
+
+    <!-- =========================================
+         SUMMARY CARDS
+         ========================================= -->
+
+    <div class="stats-grid">
+
+        <div class="stat-card">
+
+            <div class="stat-icon">
+                ♻️
+            </div>
+
+            <div>
+                <h3>Total Waste Detected</h3>
+                <p>{{total_waste}}</p>
+            </div>
+
+        </div>
+
+
+        <div class="stat-card">
+
+            <div class="stat-icon">
+                🌱
+            </div>
+
+            <div>
+                <h3>Biodegradable Waste</h3>
+                <p>{{biodegradable_waste}}</p>
+            </div>
+
+        </div>
+
+
+        <div class="stat-card">
+
+            <div class="stat-icon">
+                ⚠️
+            </div>
+
+            <div>
+                <h3>Harmful Waste</h3>
+                <p>{{harmful_waste}}</p>
+            </div>
+
+        </div>
+
+
+        <div class="stat-card">
+
+            <div class="stat-icon">
+                🤖
+            </div>
+
+            <div>
+                <h3>Detection Status</h3>
+                <p>Active</p>
+            </div>
+
+        </div>
+
+    </div>
+
+
+
+    <!-- =========================================
+         LIVE CAMERA + SYSTEM STATUS
+         ========================================= -->
+
+    <div class="dashboard-grid">
+
+
+        <!-- LIVE CAMERA -->
+
+        <div class="camera-card">
+
+            <div class="card-header">
+
+                <div>
+
+                    <h2>Live Camera Feed</h2>
+
+                    <p>
+                        ESP32-CAM real-time monitoring
+                    </p>
+
+                </div>
+                {% if camera_status == "online" %}
+                    <span class="live-badge online">● LIVE</span>
+                {% else %}
+                    <span class="live-badge offline">● OFFLINE</span>
+                {% endif %}
+
+
+
+            </div>
+
+
+            <div
+                class="camera-placeholder"
+                style="
+                    padding: 0;
+                    margin: 0;
+                    width: 100%;
+                    height: 500px;
+                    min-height: 500px;
+                    overflow: hidden;
+                    display: block;
+                    border-radius: 12px;
+                "
+            >
+
+                <img
+                    src="{% url 'video_feed' %}"
+                    alt="ESP32-CAM Live Stream"
+                    style="
+                        width: 100%;
+                        height: 100%;
+                        min-width: 100%;
+                        min-height: 100%;
+                        max-width: none;
+                        max-height: none;
+                        display: block;
+                        object-fit: cover;
+                        border: none;
+                        margin: 0;
+                        padding: 0;
+                    "
+                >
+
+            </div>
+
+        </div>
+
+
+
+        <!-- =========================================
+             SYSTEM STATUS
+             ========================================= -->
+
+        <div class="status-card">
+
+            <div class="card-header">
+
+                <div>
+
+                    <h2>System Status</h2>
+
+                    <p>
+                        Current system connection status
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <div class="status-list">
+
+
+                <!-- ESP32 CONTROLLER -->
+
+                <div class="status-item">
+
+                    <span>
+                        ESP32 Controller
+                    </span>
+
+                    {% if esp32_status == "online" %}
+
+                        <strong class="status-online">
+                            🟢 Online
+                        </strong>
+
+                    {% else %}
+
+                        <strong class="status-offline">
+                            🔴 Offline
+                        </strong>
+
+                    {% endif %}
+
+                </div>
+
+
+
+              <!-- ESP32 CAM -->
+                <div class="status-item">
+                    <span>ESP32-CAM</span>
+
+                    {% if camera_status == "online" %}
+                        <strong class="status-online">
+                            🟢 Connected
+                        </strong>
+                    {% else %}
+                        <strong class="status-offline">
+                            🔴 Disconnected
+                        </strong>
+                    {% endif %}
+                </div>
+
+
+                <!-- YOLO -->
+<!-- YOLO -->
+                <div class="status-item">
+                    <span>YOLO Detection</span>
+
+                    {% if yolo_status == "running" %}
+                        <strong class="status-online">🟢 Running</strong>
+                    {% else %}
+                        <strong class="status-offline">🔴 Stopped</strong>
+                    {% endif %}
+                </div>
+
+
+
+                <!-- COLLECTION SYSTEM -->
+                <div class="status-item">
+                    <span>Collection System</span>
+
+                    {% if esp32_status == "online" %}
+                        <strong class="status-online">🟢 Connected</strong>
+                    {% else %}
+                        <strong class="status-offline">🔴 Disconnected</strong>
+                    {% endif %}
+                </div>
+
+
+
+                <!-- CURRENT MOVEMENT -->
+
+                <div class="status-item">
+
+                    <span>
+                        Current Movement
+                    </span>
+
+                    {% if current_command %}
+
+                        <strong class="status-online">
+                            {{ current_command }}
+                        </strong>
+
+                    {% else %}
+
+                        <strong class="status-online">
+                            STOP
+                        </strong>
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+
+    
+    <!-- =========================================
+        MOVEMENT CONTROL
+        ========================================= -->
+
+    <div class="movement-controls">
+
+        <h3>Movement Control</h3>
+
+        <div class="control-buttons">
+
+            <!-- FORWARD -->
+            <a href="{% url 'send_command' %}?move=F"
+            class="control-btn forward">
+                ⬆️ Forward
+            </a>
+
+            <!-- BACKWARD -->
+            <a href="{% url 'send_command' %}?move=B"
+            class="control-btn backward">
+                ⬇️ Backward
+            </a>
+
+            <!-- LEFT -->
+            <a href="{% url 'send_command' %}?move=L"
+            class="control-btn left">
+                ⬅️ Left
+            </a>
+
+            <!-- STOP -->
+            <a href="{% url 'send_command' %}?move=S"
+            class="control-btn stop">
+                🛑 Stop
+            </a>
+
+            <!-- RIGHT -->
+            <a href="{% url 'send_command' %}?move=R"
+            class="control-btn right">
+                ➡️ Right
+            </a>
+
+        </div>
+
+    </div>
+
+    <!-- MOTOR SPEED CONTROL -->
+
+    <div class="movement-controls">
+
+        <h3>Motor Speed Control</h3>
+
+        <div class="control-buttons">
+
+            <a href="{% url 'send_command' %}?speed=1"
+            class="control-btn speed-one">
+                Speed 1 - Low
+            </a>
+
+            <a href="{% url 'send_command' %}?speed=2"
+            class="control-btn speed-two">
+                Speed 2 - Medium
+            </a>
+
+            <a href="{% url 'send_command' %}?speed=3"
+            class="control-btn speed-three">
+                Speed 3 - High
+            </a>
+
+        </div>
+
+    </div>
+
+
+
+
+    <!-- =========================================
+         WASTE DETECTION
+         ========================================= -->
+
+    <div class="dashboard-grid">
+
+
+        <!-- DETECTED WASTE -->
+
+        <div class="detection-card">
+
+            <div class="card-header">
+
+                <div>
+
+                    <h2>Waste Detection</h2>
+
+                    <p>
+                        Latest detected marine waste
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <div class="detection-list">
+
+                {% if latest_detection %}
+
+                <div class="detection-item">
+
+                    <div>
+
+                        <strong>
+                            ♻️ {{ latest_detection.waste_name }}
+                        </strong>
+
+                        <span>
+                            {{ latest_detection.waste_type }}
+                        </span>
+
+                    </div>
+
+                    <div>
+
+                        {% if latest_detection.classification == "Harmful" %}
+
+                            <strong class="harmful-text">
+                                Harmful
+                            </strong>
+
+                        {% else %}
+
+                            <strong class="detected-text">
+                                Biodegradable
+                            </strong>
+
+                        {% endif %}
+
+                        <span>
+                            {{ latest_detection.confidence|floatformat:1 }}%
+                        </span>
+
+                    </div>
+
+                </div>
+
+                {% else %}
+
+                <div class="detection-item">
+
+                    <div>
+
+                        <strong>
+                            No waste detected
+                        </strong>
+
+                        <span>
+                            Waiting for YOLO detection...
+                        </span>
+
+                    </div>
+
+                </div>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+
+
+        <!-- =========================================
+             WASTE COMPOSITION
+             ========================================= -->
+
+        <div class="composition-card">
+
+            <div class="card-header">
+
+                <div>
+
+                    <h2>Waste Composition</h2>
+
+                    <p>
+                        Distribution of detected waste
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <div class="composition-content">
+
+
+                <div class="composition-chart">
+
+                    <div class="donut-chart">
+
+                        <div class="donut-center">
+
+                            <strong>
+                                {{total_waste}}
+                            </strong>
+
+                            <span>
+                                Total
+                            </span>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+
+                <div class="composition-legend">
+
+
+                    <div class="legend-item">
+
+                        <span class="legend-color plastic"></span>
+
+                        <span>
+                            Plastic
+                        </span>
+
+                        <strong>
+                            {{plastic_percentage}}%
+                        </strong>
+
+                    </div>
+
+
+                    <div class="legend-item">
+
+                        <span class="legend-color biodegradable"></span>
+
+                        <span>
+                            Paper
+                        </span>
+
+                        <strong>
+                            {{metal_percentage}}%
+                        </strong>
+
+                    </div>
+
+
+                    <div class="legend-item">
+
+                        <span class="legend-color metal"></span>
+
+                        <span>
+                            Metal
+                        </span>
+
+                        <strong>
+                            {{organic_percentage}}%
+                        </strong>
+
+                    </div>
+
+
+                    <div class="legend-item">
+
+                        <span class="legend-color other"></span>
+
+                        <span>
+                            Organic
+                        </span>
+
+                        <strong>
+                            20%
+                        </strong>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+
+<script>
+    setInterval(function () {
+
+        fetch("{% url 'dashboard_data' %}")
+            .then(response => response.json())
+            .then(data => {
+
+                console.log("Dashboard data updated:", data);
+
+            })
+            .catch(error => {
+                console.log("Dashboard update error:", error);
+            });
+
+    }, 5000);
+</script>
+
+{% endblock %}
