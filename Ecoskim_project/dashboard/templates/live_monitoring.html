@@ -1,0 +1,101 @@
+{% extends 'main.html' %}
+
+{% block content %}
+
+<div class="dashboard-container">
+
+    <div class="dashboard-header">
+        <h1>Live Monitoring</h1>
+        <p>Real-time marine waste detection</p>
+    </div>
+
+
+    <div class="live-monitoring-layout">
+
+        <!-- LIVE CAMERA -->
+        <div class="camera-card">
+
+            <div class="card-header">
+
+                <div>
+                    <h2>Live Camera Feed</h2>
+                    <p>ESP32-CAM</p>
+                </div>
+
+                <span class="live-badge">● LIVE</span>
+
+            </div>
+
+
+            <!-- ESP32-CAM LIVE STREAM -->
+
+            <div class="camera-placeholder">
+
+                <img
+                    src="http://10.129.29.72:81/stream"
+                    alt="ESP32-CAM Live Stream"
+                    class="live-camera-stream"
+                >
+
+            </div>
+
+        </div>
+
+
+        <!-- DETECTION INFORMATION -->
+
+        <div class="detection-card">
+
+            <div class="card-header">
+
+                <div>
+                    <h2>Detected Waste</h2>
+                    <p>Latest AI detection</p>
+                </div>
+
+            </div>
+
+
+            <div class="detection-image">
+                🧴
+            </div>
+
+
+            <div class="detection-details">
+
+                <div class="detection-item">
+                    <span>Waste Name</span>
+                    <strong>Plastic Bottle</strong>
+                </div>
+
+
+                <div class="detection-item">
+                    <span>Waste Type</span>
+                    <strong class="harmful-text">
+                        Harmful
+                    </strong>
+                </div>
+
+
+                <div class="detection-item">
+                    <span>Confidence</span>
+                    <strong>94%</strong>
+                </div>
+
+
+                <div class="detection-item">
+                    <span>Status</span>
+                    <strong class="detected-text">
+                        Detected
+                    </strong>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}
